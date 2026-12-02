@@ -11,3 +11,8 @@
 - Format: 3–5 minute YouTube videos telling one story (long-form, not Shorts). Shorts cut-downs optional later for discovery.
 - Genre: original drama / karma stories with a status-reversal twist (confirmed 2026-12-02, user said "ok lets start"). See docs/research/2026-12-youtube-story-landscape.md.
 - Visual style: open experiment, stickman renderer vs illustrated stills (ADR 0007). Test cards until then.
+
+# Update 2026-12-02 14:06 (Paris)
+- No Higgsfield. Images via OpenAI (GPT Image) or Google (Gemini / Nano Banana) APIs. Consumer ChatGPT/Gemini subscriptions cannot be called by the pipeline; an API key with billing (or the Azure credit) is needed.
+- Test clips (2026-12-02) chose: warm storybook illustration style tested well; Kokoro-82M voice (free, local, Apache-2.0) tested well as narrator (am_michael).
+- Image cost (unverified): Nano Banana ~$0.039/image per a third-party summary; ~10 images/video ≈ $0.40, which equals the per-video cap. Verify official prices before wiring.
