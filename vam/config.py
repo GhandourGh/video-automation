@@ -31,8 +31,19 @@ class StoryCfg(BaseModel):
 
 
 class VoiceCfg(BaseModel):
-    name: str = "en-US-AndrewMultilingualNeural"
-    sentence_pause_s: float = 0.18
+    provider: str = "kokoro"            # kokoro (free, local) | azure
+    name: str = "en-US-AndrewMultilingualNeural"   # Azure voice
+    kokoro_voice: str = "am_michael"
+    kokoro_speed: float = 0.95
+    sentence_pause_s: float = 0.25
+
+
+class ImagesCfg(BaseModel):
+    provider: str = "azure"             # azure | cards (test only)
+    size: str = "1536x1024"
+    quality: str = "low"
+    style: str = ("Warm 2D storybook illustration, soft painterly shading, cinematic lighting, "
+                  "expressive faces, no text, no letters, no logos.")
 
 
 class RenderCfg(BaseModel):
@@ -52,6 +63,8 @@ class PricingCfg(BaseModel):
         default_factory=lambda: {"gpt-5-mini": LlmPrice(input_per_m=0.25, output_per_m=2.0)}
     )
     tts: dict[str, float] = Field(default_factory=lambda: {"azure_neural_per_m_chars": 16.0})
+    # Per image, by quality. Placeholders until checked on the official pricing page.
+    image: dict[str, float] = Field(default_factory=lambda: {"low": 0.02, "medium": 0.07, "high": 0.25})
 
 
 class Config(BaseModel):
@@ -59,6 +72,7 @@ class Config(BaseModel):
     pipeline: PipelineCfg = PipelineCfg()
     story: StoryCfg = StoryCfg()
     voice: VoiceCfg = VoiceCfg()
+    images: ImagesCfg = ImagesCfg()
     render: RenderCfg = RenderCfg()
     pricing: PricingCfg = PricingCfg()
     data_dir: Path = Path("data")
@@ -66,6 +80,10 @@ class Config(BaseModel):
     @property
     def db_path(self) -> Path:
         return self.data_dir / "vam.db"
+
+    @property
+    def models_dir(self) -> Path:
+        return self.data_dir / "models"
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:

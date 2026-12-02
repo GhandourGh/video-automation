@@ -12,6 +12,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+kokoro = ["kokoro-onnx>=0.4", "numpy"]
 
 [project.scripts]
 vam = "vam.cli:main"

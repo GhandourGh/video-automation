@@ -16,3 +16,7 @@
 - No Higgsfield. Images via OpenAI (GPT Image) or Google (Gemini / Nano Banana) APIs. Consumer ChatGPT/Gemini subscriptions cannot be called by the pipeline; an API key with billing (or the Azure credit) is needed.
 - Test clips (2026-12-02) chose: warm storybook illustration style tested well; Kokoro-82M voice (free, local, Apache-2.0) tested well as narrator (am_michael).
 - Image cost (unverified): Nano Banana ~$0.039/image per a third-party summary; ~10 images/video ≈ $0.40, which equals the per-video cap. Verify official prices before wiring.
+
+# Update 2026-12-02 (Paris)
+- Images: Azure OpenAI GPT Image model, paid from the Azure for Students credit (user: "set it up on Azure"). Quality `low`, 1536x1024, one image per scene.
+- Voice: Kokoro `am_michael` locally, $0. Azure Speech optional.

@@ -48,3 +48,62 @@ class CardImages:
         text = "\n".join(textwrap.wrap(prompt, width=48)[:6])
         draw.multiline_text((w * 0.08, h * 0.12), text, font=font, fill=(225, 225, 235), spacing=12)
         img.save(out_png)
+
+
+class AzureImages:
+    """Azure OpenAI image deployment (GPT Image family), v1 API, priced per image."""
+
+    publishable = True
+
+    def __init__(self, guard, *, size: str, quality: str, price_per_image: float, style: str,
+                 deployment: str | None = None, timeout: int = 240):
+        import requests  # local import keeps tests light
+
+        from ..config import env
+
+        self._requests = requests
+        self.guard = guard
+        self.endpoint = env("AZURE_OPENAI_ENDPOINT").rstrip("/")
+        self.key = env("AZURE_OPENAI_API_KEY")
+        self.deployment = deployment or env("AZURE_OPENAI_IMAGE_DEPLOYMENT")
+        self.size, self.quality, self.price, self.style = size, quality, price_per_image, style
+        self.name = f"azure-image:{self.deployment}:{quality}"
+        self.timeout = timeout
+
+    def make(self, prompt, caption, out_png, size, *, stage, video_id) -> None:
+        import base64
+
+        from ..errors import PermanentError, TransientError
+
+        full_prompt = f"{self.style}\n\n{prompt}"
+        with self.guard.charge(stage=stage, provider=self.name, estimate_usd=self.price,
+                               video_id=video_id) as charge:
+            try:
+                r = self._requests.post(
+                    f"{self.endpoint}/openai/v1/images/generations",
+                    headers={"api-key": self.key},
+                    json={"model": self.deployment, "prompt": full_prompt, "size": self.size,
+                          "quality": self.quality, "n": 1, "output_format": "png"},
+                    timeout=self.timeout,
+                )
+            except self._requests.RequestException as exc:
+                raise TransientError(f"image request failed: {exc}") from exc
+            if r.status_code == 429 or r.status_code >= 500:
+                charge.settle(0.0)
+                raise TransientError(f"image HTTP {r.status_code}: {r.text[:200]}")
+            if r.status_code >= 400:
+                charge.settle(0.0)
+                # content-filter refusals land here; the stage parks instead of looping
+                raise PermanentError(f"image HTTP {r.status_code}: {r.text[:300]}")
+            item = r.json()["data"][0]
+            out_png.write_bytes(base64.b64decode(item["b64_json"]))
+            charge.settle(self.price)
+
+
+def build_images(cfg, guard):
+    if cfg.images.provider == "cards":
+        return CardImages()
+    if cfg.images.provider == "azure":
+        return AzureImages(guard, size=cfg.images.size, quality=cfg.images.quality,
+                           price_per_image=cfg.pricing.image[cfg.images.quality], style=cfg.images.style)
+    raise ValueError(f"unknown images.provider {cfg.images.provider!r}")

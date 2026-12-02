@@ -36,13 +36,10 @@ def build(args) -> tuple[DB, BudgetGuard, Pipeline]:
 def _real_providers(cfg, guard, needed: bool) -> Providers:
     if not needed:
         return Providers(None, None, CardImages())
+    from .providers.images import build_images
     from .providers.llm import AzureOpenAI
-    from .providers.tts import AzureTTS
-    return Providers(
-        AzureOpenAI(guard, cfg.pricing.llm),
-        AzureTTS(guard, cfg.voice.name, cfg.pricing.tts["azure_neural_per_m_chars"]),
-        CardImages(),
-    )
+    from .providers.tts import build_tts
+    return Providers(AzureOpenAI(guard, cfg.pricing.llm), build_tts(cfg, guard), build_images(cfg, guard))
 
 
 def cmd_make(args):
@@ -108,6 +105,13 @@ def cmd_approve(args):
     print("Recorded.")
 
 
+def cmd_setup_voice(args):
+    from .providers.tts import download_kokoro
+    cfg = load_config(args.config)
+    download_kokoro(cfg.models_dir)
+    print(f"Kokoro voice model ready in {cfg.models_dir}")
+
+
 def cmd_doctor(args):
     ok = True
     for tool in ("ffmpeg", "ffprobe"):
@@ -116,8 +120,16 @@ def cmd_doctor(args):
         ok &= bool(found)
     cfg = load_config(args.config)
     import os
-    for var in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_DEPLOYMENT",
-                "AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"):
+    needed = ["AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_DEPLOYMENT"]
+    if cfg.images.provider == "azure":
+        needed.append("AZURE_OPENAI_IMAGE_DEPLOYMENT")
+    if cfg.voice.provider == "azure":
+        needed += ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"]
+    if cfg.voice.provider == "kokoro":
+        present = (cfg.models_dir / "kokoro-v1.0.onnx").exists()
+        print(f"{'OK ' if present else 'MISSING'} Kokoro model (run `vam setup-voice`)")
+        ok &= present
+    for var in needed:
         present = bool(os.environ.get(var))
         print(f"{'OK ' if present else 'MISSING'} {var}")
         ok &= present
@@ -165,6 +177,9 @@ def main(argv=None) -> int:
     p.add_argument("--note")
     p.add_argument("--allow-test-visuals", action="store_true")
     p.set_defaults(fn=cmd_approve)
+
+    p = sub.add_parser("setup-voice", help="download the free Kokoro voice model (~350 MB)")
+    p.set_defaults(fn=cmd_setup_voice)
 
     p = sub.add_parser("doctor", help="check tools and configuration")
     p.set_defaults(fn=cmd_doctor)

@@ -93,3 +93,64 @@ def write_silence(path: Path, seconds: float) -> None:
         w.setsampwidth(2)
         w.setframerate(SAMPLE_RATE)
         w.writeframes(b"\x00\x00" * int(seconds * SAMPLE_RATE))
+
+
+KOKORO_FILES = {
+    "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+    "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+}
+
+
+def download_kokoro(models_dir: Path) -> None:
+    models_dir.mkdir(parents=True, exist_ok=True)
+    for name, url in KOKORO_FILES.items():
+        dest = models_dir / name
+        if dest.exists():
+            continue
+        tmp = dest.with_suffix(".part")
+        with requests.get(url, stream=True, timeout=60) as r:
+            r.raise_for_status()
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+        tmp.rename(dest)
+
+
+class KokoroTTS:
+    """Kokoro-82M (Apache-2.0) via kokoro-onnx: free, runs locally on CPU, good narration quality."""
+
+    def __init__(self, guard: BudgetGuard, models_dir: Path, voice: str, speed: float):
+        try:
+            from kokoro_onnx import Kokoro
+        except ImportError as exc:
+            raise PermanentError("kokoro-onnx not installed: pip install -e '.[kokoro]'") from exc
+        model, voices = models_dir / "kokoro-v1.0.onnx", models_dir / "voices-v1.0.bin"
+        if not model.exists() or not voices.exists():
+            raise PermanentError("Kokoro model files missing: run `vam setup-voice`")
+        self.engine = Kokoro(str(model), str(voices))
+        self.guard, self.voice, self.speed = guard, voice, speed
+        self.name = f"kokoro:{voice}"
+
+    def synth(self, text, out_wav, *, stage, video_id) -> float:
+        import numpy as np
+
+        # $0, but still recorded so the ledger shows every generation
+        with self.guard.charge(stage=stage, provider=self.name, estimate_usd=0.0, video_id=video_id):
+            samples, sr = self.engine.create(text, voice=self.voice, speed=self.speed, lang="en-us")
+        pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
+        if sr != SAMPLE_RATE:
+            raise PermanentError(f"unexpected Kokoro sample rate {sr}")
+        with wave.open(str(out_wav), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes(pcm)
+        return wav_duration(out_wav)
+
+
+def build_tts(cfg, guard: BudgetGuard):
+    if cfg.voice.provider == "kokoro":
+        return KokoroTTS(guard, cfg.models_dir, cfg.voice.kokoro_voice, cfg.voice.kokoro_speed)
+    if cfg.voice.provider == "azure":
+        return AzureTTS(guard, cfg.voice.name, cfg.pricing.tts["azure_neural_per_m_chars"])
+    raise ValueError(f"unknown voice.provider {cfg.voice.provider!r}")

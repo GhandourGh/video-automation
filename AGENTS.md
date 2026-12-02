@@ -13,7 +13,7 @@ Read first: README.md, docs/DECISIONS.md, docs/PROGRESS.md, docs/adr/.
 ## Layout
 - vam/config.py, db.py (SQLite), budget.py (caps, ledger, kill switch), pipeline.py (state machine)
 - vam/stages/: script (premise, write, QA), voice (sentence TTS), visuals, render (FFmpeg)
-- vam/providers/: llm (Azure OpenAI + Fake), tts (Azure + Fake), images (Cards)
+- vam/providers/: llm (Azure OpenAI + Fake), tts (Kokoro local/free + Azure + Fake), images (Azure OpenAI GPT Image + Cards)
 - tests/: `pytest -q` (no network, no keys, ~3 min because of FFmpeg)
 
 ## Working rules

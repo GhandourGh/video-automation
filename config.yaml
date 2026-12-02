@@ -19,8 +19,17 @@ story:
   repetition_max_overlap: 0.18    # max 3-gram overlap with any past script
 
 voice:
-  name: en-US-AndrewMultilingualNeural
-  sentence_pause_s: 0.18
+  provider: kokoro            # kokoro = free local open-source voice (Apache-2.0); azure = Azure Neural TTS
+  kokoro_voice: am_michael
+  kokoro_speed: 0.95
+  name: en-US-AndrewMultilingualNeural   # only used when provider is azure
+  sentence_pause_s: 0.25
+
+images:
+  provider: azure             # azure = Azure OpenAI image deployment; cards = test cards, never publishable
+  size: 1536x1024
+  quality: low                # low keeps ~10 images under the per-video cap; medium is ~3x the cost
+  style: "Warm 2D storybook illustration, soft painterly shading, cinematic lighting, expressive faces, no text, no letters, no logos."
 
 render:
   width: 1920
@@ -36,3 +45,7 @@ pricing:
     gpt-5-nano: {input_per_m: 0.05, output_per_m: 0.40}
   tts:
     azure_neural_per_m_chars: 16.00
+  image:                      # USD per image; placeholders, verify on the pricing page
+    low: 0.02
+    medium: 0.07
+    high: 0.25
