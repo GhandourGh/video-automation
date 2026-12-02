@@ -1,5 +1,5 @@
 # ADR 0006: Niche = original short horror stories (English, global)
-Status: accepted 2026-12-02 (user chose "viral stories"; this is the recommended pick)
+Status: superseded 2026-12-02 (user does not want horror; see DECISIONS.md)
 
 Decision: a branded channel of ORIGINAL micro-horror / suspense stories (30–60s Shorts), with a recurring narrator voice and a shared story universe. Later: 8–15 min long-form compilations of the best-performing stories (much higher RPM than Shorts), then a paid story collection / audiobook.
 
