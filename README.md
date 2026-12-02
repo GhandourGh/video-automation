@@ -1,12 +1,12 @@
 # Video Automation (AI content machine)
 
-Status: **Phase 0 — feasibility done, decisions recorded (see docs/DECISIONS.md). No code yet.**
+Status: **Phase 1 — pipeline core built (script → voice → render with hard spending caps). Setup: docs/SETUP.md.**
 
 ## Goal
 Autonomous pipeline that researches, scripts, voices, renders, publishes and measures short videos, and improves from data. Human only for approvals, errors, money and policy.
 
 ## Current plan (MVP)
-One niche (original horror stories, English), one YouTube channel, 1 video/day, running on a MacBook Air M1:
+One genre (original drama / karma stories, English, 3–5 min), one YouTube channel, 1 video/day, running on a MacBook Air M1:
 trend sources → script (LLM) → QA rubric + fact check → Azure Neural TTS → stock + generated stills → FFmpeg render → human approval (first 30 videos) → YouTube Data API upload → 48h metrics into PostgreSQL.
 
 ## Key constraints (verified 2026-12-02)

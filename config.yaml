@@ -1,0 +1,51 @@
+# All money values in USD. The app refuses any paid call that would cross a cap.
+budget:
+  monthly_cap: 15.00
+  daily_cap: 1.00
+  per_video_cap: 0.40
+  max_videos_per_day: 1
+  alert_thresholds: [0.5, 0.8, 1.0]   # fraction of the monthly cap
+
+pipeline:
+  max_attempts_per_stage: 2       # 1 try + 1 retry for transient errors
+  max_script_rewrites: 1          # QA failure -> one rewrite, then park
+  max_stage_runs_per_invocation: 20  # hard loop guard per `vam run`
+
+story:
+  genre: drama_karma
+  words_min: 520                  # ~3.5 min at ~150 wpm
+  words_max: 760                  # ~5 min
+  qa_min_score: 7                 # every rubric item must reach this (1-10)
+  repetition_max_overlap: 0.18    # max 3-gram overlap with any past script
+
+voice:
+  provider: kokoro            # kokoro = free local open-source voice (Apache-2.0); azure = Azure Neural TTS
+  kokoro_voice: am_michael
+  kokoro_speed: 0.95
+  name: en-US-AndrewMultilingualNeural   # only used when provider is azure
+  sentence_pause_s: 0.25
+
+images:
+  provider: azure             # azure = Azure OpenAI image deployment; openai = OpenAI API (prepaid); cards = test cards, never publishable
+  size: 1536x1024
+  quality: low                # low keeps ~10 images under the per-video cap; medium is ~3x the cost
+  style: "Warm 2D storybook illustration, soft painterly shading, cinematic lighting, expressive faces, no text, no letters, no logos."
+
+render:
+  width: 1920
+  height: 1080
+  fps: 30
+  font: "DejaVu Sans"
+
+# List prices used to estimate and record spend. Check them against the
+# provider's pricing page; Azure masks prices publicly, so OpenAI parity is assumed.
+pricing:
+  llm:
+    gpt-5-mini: {input_per_m: 0.25, output_per_m: 2.00}
+    gpt-5-nano: {input_per_m: 0.05, output_per_m: 0.40}
+  tts:
+    azure_neural_per_m_chars: 16.00
+  image:                      # USD per image; placeholders, verify on the pricing page
+    low: 0.02
+    medium: 0.07
+    high: 0.25
