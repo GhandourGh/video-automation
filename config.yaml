@@ -1,0 +1,38 @@
+# All money values in USD. The app refuses any paid call that would cross a cap.
+budget:
+  monthly_cap: 15.00
+  daily_cap: 1.00
+  per_video_cap: 0.40
+  max_videos_per_day: 1
+  alert_thresholds: [0.5, 0.8, 1.0]   # fraction of the monthly cap
+
+pipeline:
+  max_attempts_per_stage: 2       # 1 try + 1 retry for transient errors
+  max_script_rewrites: 1          # QA failure -> one rewrite, then park
+  max_stage_runs_per_invocation: 20  # hard loop guard per `vam run`
+
+story:
+  genre: drama_karma
+  words_min: 520                  # ~3.5 min at ~150 wpm
+  words_max: 760                  # ~5 min
+  qa_min_score: 7                 # every rubric item must reach this (1-10)
+  repetition_max_overlap: 0.18    # max 3-gram overlap with any past script
+
+voice:
+  name: en-US-AndrewMultilingualNeural
+  sentence_pause_s: 0.18
+
+render:
+  width: 1920
+  height: 1080
+  fps: 30
+  font: "DejaVu Sans"
+
+# List prices used to estimate and record spend. Check them against the
+# provider's pricing page; Azure masks prices publicly, so OpenAI parity is assumed.
+pricing:
+  llm:
+    gpt-5-mini: {input_per_m: 0.25, output_per_m: 2.00}
+    gpt-5-nano: {input_per_m: 0.05, output_per_m: 0.40}
+  tts:
+    azure_neural_per_m_chars: 16.00

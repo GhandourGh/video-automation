@@ -9,4 +9,5 @@
 # Update 2026-12-02 13:35 (Paris)
 - Horror dropped by the user. ADR 0006 superseded.
 - Format: 3–5 minute YouTube videos telling one story (long-form, not Shorts). Shorts cut-downs optional later for discovery.
-- Genre: original drama / karma stories with a status-reversal twist (see docs/research/2026-12-youtube-story-landscape.md). Pending user confirmation.
+- Genre: original drama / karma stories with a status-reversal twist (confirmed 2026-12-02, user said "ok lets start"). See docs/research/2026-12-youtube-story-landscape.md.
+- Visual style: open experiment, stickman renderer vs illustrated stills (ADR 0007). Test cards until then.
