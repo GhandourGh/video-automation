@@ -7,3 +7,4 @@
 - Next (milestone 2): owner sets up Azure (docs/SETUP.md) and runs first real script+voice; pick visual style (stickman renderer vs illustrated stills); YouTube upload as private + analytics pull.
 - 2026-12-02: Azure OpenAI image provider (budget-guarded, per-image price from config) and free Kokoro voice provider wired in; `vam setup-voice`; doctor checks them. 20 tests pass.
 - Next: create Azure OpenAI resource + gpt-5-mini and GPT Image deployments; first real 2-scene test.
+- 2026-12-02: Azure set up on the owner's Mac: resource vam-openai-f4v2 (Poland Central), gpt-5-mini deployed. Students subscription has 0 quota for all GPT Image models and only 5 allowed regions. Added `images.provider: openai` (OpenAI API, prepaid) as fallback; owner choosing image source.

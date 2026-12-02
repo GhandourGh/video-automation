@@ -72,3 +72,15 @@ def test_build_images_cards(cfg, guard):
     cfg.images.provider = "cards"
     imgs = build_images(cfg, guard)
     assert isinstance(imgs, CardImages) and imgs.publishable is False
+
+
+def test_openai_images_uses_bearer_and_guard(monkeypatch, guard, tmp_path):
+    from vam.providers.images import OpenAIImages
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setenv("OPENAI_IMAGE_MODEL", "m")
+    imgs = OpenAIImages(guard, size="1536x1024", quality="low", price_per_image=0.02, style="s")
+    imgs._requests = _FakeRequests(_Resp(200, {"data": [{"b64_json": _png_b64()}]}))
+    imgs.make("a", "", tmp_path / "a.png", (1, 1), stage="visuals", video_id="v1")
+    assert imgs.headers["Authorization"] == "Bearer test"
+    assert imgs.url.startswith("https://api.openai.com/")
+    assert guard.spent_video("v1") == pytest.approx(0.02)

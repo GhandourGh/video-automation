@@ -51,24 +51,30 @@ class CardImages:
 
 
 class AzureImages:
-    """Azure OpenAI image deployment (GPT Image family), v1 API, priced per image."""
+    """GPT Image family over the OpenAI-compatible v1 API, priced per image.
+
+    Default: an Azure OpenAI deployment. `OpenAIImages` reuses it against api.openai.com.
+    """
 
     publishable = True
+    label = "azure-image"
 
     def __init__(self, guard, *, size: str, quality: str, price_per_image: float, style: str,
                  deployment: str | None = None, timeout: int = 240):
         import requests  # local import keeps tests light
 
-        from ..config import env
-
         self._requests = requests
         self.guard = guard
-        self.endpoint = env("AZURE_OPENAI_ENDPOINT").rstrip("/")
-        self.key = env("AZURE_OPENAI_API_KEY")
-        self.deployment = deployment or env("AZURE_OPENAI_IMAGE_DEPLOYMENT")
+        self.url, self.headers, self.deployment = self._target(deployment)
         self.size, self.quality, self.price, self.style = size, quality, price_per_image, style
-        self.name = f"azure-image:{self.deployment}:{quality}"
+        self.name = f"{self.label}:{self.deployment}:{quality}"
         self.timeout = timeout
+
+    def _target(self, deployment):
+        from ..config import env
+        endpoint = env("AZURE_OPENAI_ENDPOINT").rstrip("/")
+        return (f"{endpoint}/openai/v1/images/generations", {"api-key": env("AZURE_OPENAI_API_KEY")},
+                deployment or env("AZURE_OPENAI_IMAGE_DEPLOYMENT"))
 
     def make(self, prompt, caption, out_png, size, *, stage, video_id) -> None:
         import base64
@@ -80,8 +86,8 @@ class AzureImages:
                                video_id=video_id) as charge:
             try:
                 r = self._requests.post(
-                    f"{self.endpoint}/openai/v1/images/generations",
-                    headers={"api-key": self.key},
+                    self.url,
+                    headers=self.headers,
                     json={"model": self.deployment, "prompt": full_prompt, "size": self.size,
                           "quality": self.quality, "n": 1, "output_format": "png"},
                     timeout=self.timeout,
@@ -100,10 +106,25 @@ class AzureImages:
             charge.settle(self.price)
 
 
+class OpenAIImages(AzureImages):
+    """OpenAI API (prepaid credit = hard cap). Model name from OPENAI_IMAGE_MODEL."""
+
+    label = "openai-image"
+
+    def _target(self, deployment):
+        from ..config import env
+        return ("https://api.openai.com/v1/images/generations",
+                {"Authorization": f"Bearer {env('OPENAI_API_KEY')}"},
+                deployment or env("OPENAI_IMAGE_MODEL"))
+
+
 def build_images(cfg, guard):
     if cfg.images.provider == "cards":
         return CardImages()
     if cfg.images.provider == "azure":
         return AzureImages(guard, size=cfg.images.size, quality=cfg.images.quality,
                            price_per_image=cfg.pricing.image[cfg.images.quality], style=cfg.images.style)
+    if cfg.images.provider == "openai":
+        return OpenAIImages(guard, size=cfg.images.size, quality=cfg.images.quality,
+                            price_per_image=cfg.pricing.image[cfg.images.quality], style=cfg.images.style)
     raise ValueError(f"unknown images.provider {cfg.images.provider!r}")

@@ -26,7 +26,7 @@ voice:
   sentence_pause_s: 0.25
 
 images:
-  provider: azure             # azure = Azure OpenAI image deployment; cards = test cards, never publishable
+  provider: azure             # azure = Azure OpenAI image deployment; openai = OpenAI API (prepaid); cards = test cards, never publishable
   size: 1536x1024
   quality: low                # low keeps ~10 images under the per-video cap; medium is ~3x the cost
   style: "Warm 2D storybook illustration, soft painterly shading, cinematic lighting, expressive faces, no text, no letters, no logos."

@@ -123,6 +123,8 @@ def cmd_doctor(args):
     needed = ["AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_DEPLOYMENT"]
     if cfg.images.provider == "azure":
         needed.append("AZURE_OPENAI_IMAGE_DEPLOYMENT")
+    if cfg.images.provider == "openai":
+        needed += ["OPENAI_API_KEY", "OPENAI_IMAGE_MODEL"]
     if cfg.voice.provider == "azure":
         needed += ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"]
     if cfg.voice.provider == "kokoro":

@@ -19,6 +19,9 @@ In https://portal.azure.com, one resource group (e.g. `vam`), region close to yo
    Copy the endpoint and a key.
    - Not verified: Students-subscription quota for these models, and the per-image price.
      `config.yaml` uses placeholder prices ($0.02 per low-quality image); check the Azure pricing page.
+   - Known (2026-12-02): Azure for Students had 0 quota for every GPT Image model. Fallback: `images.provider: openai`
+     with `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` from platform.openai.com (prepaid credit, auto-recharge off).
+   - Students subscriptions allow only some regions; Poland Central worked for gpt-5-mini.
 2. **Speech is not needed**: narration uses Kokoro (free, runs on your Mac). Switch `voice.provider: azure`
    only if you want an Azure neural voice (then create a Speech resource, Free F0).
 
